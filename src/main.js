@@ -301,7 +301,26 @@ function heroIntro() {
     autoSplit: true,
     onSplit: (self) => gsap.from(self.lines, { yPercent: 115, duration: 1.4, stagger: 0.1, ease: 'expo.out' }),
   });
-  gsap.from(media, { scale: 1.3, duration: 2.6, ease: 'expo.out' });
+  const mist = $$('.hero-mist i');
+  if (mist.length) {
+    // settle from a slight push-in, then keep a slow camera drift going
+    gsap.timeline()
+      .fromTo(media, { scale: 1.32 }, { scale: 1.06, duration: 2.8, ease: 'expo.out' })
+      .to(media, { scale: 1.14, duration: 22, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+    gsap.fromTo(mist[0], { xPercent: -10 }, { xPercent: 12, duration: 46, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+    gsap.fromTo(mist[1], { xPercent: 10 }, { xPercent: -12, duration: 34, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+    if (fine) {
+      const mx = gsap.quickTo(media, 'x', { duration: 1.4, ease: 'power3.out' });
+      const mw = gsap.quickTo('.hero-mist', 'x', { duration: 1.8, ease: 'power3.out' });
+      $('[data-hero]').addEventListener('mousemove', (e) => {
+        const f = e.clientX / innerWidth - 0.5;
+        mx(-f * 26);
+        mw(-f * 60);
+      });
+    }
+  } else {
+    gsap.from(media, { scale: 1.3, duration: 2.6, ease: 'expo.out' });
+  }
   if (foot) gsap.from(foot.children.length ? foot.children : foot, { y: 30, autoAlpha: 0, duration: 1.1, stagger: 0.12, delay: 0.55, ease: 'power3.out' });
   gsap.from('.site-header', { yPercent: -160, duration: 1.1, delay: 0.3, ease: 'expo.out', clearProps: 'transform' });
 
