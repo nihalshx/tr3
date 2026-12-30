@@ -24,6 +24,9 @@ const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const params = new URLSearchParams(location.search);
 const clamp = gsap.utils.clamp;
 if (reduce) document.documentElement.classList.add('reduce');
+// with Lenis the scroll is already eased; on touch, ease the scrubbed tweens a little instead
+const SCRUB = fine ? true : 0.4;
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 const ARROW =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
@@ -213,24 +216,48 @@ function nav() {
 /* Curtain: first-visit intro and page-to-page transition              */
 /* ------------------------------------------------------------------ */
 
+function heroReady() {
+  const v = $('[data-hero-media] video');
+  const img = $('[data-hero-media] img');
+  if (v) return v.readyState >= 3 ? Promise.resolve() : new Promise((r) => v.addEventListener('canplay', r, { once: true }));
+  if (img) return img.complete ? Promise.resolve() : new Promise((r) => img.addEventListener('load', r, { once: true }));
+  return Promise.resolve();
+}
+
 function curtainIn() {
   const curtain = $('[data-curtain]');
   return new Promise((resolve) => {
     if (reduce) return resolve();
-    const inner = $('.curtain-inner', curtain);
+    const loader = $('[data-loader]', curtain);
     const first = !sessionStorage.getItem('kora-seen');
     sessionStorage.setItem('kora-seen', '1');
-    const tl = gsap.timeline({ onComplete: () => gsap.set(curtain, { autoAlpha: 0 }) });
-    if (first) {
-      const num = $('[data-curtain-num]');
-      const o = { v: 0 };
-      tl.fromTo('[data-curtain-line]', { drawSVG: '0%' }, { drawSVG: '100%', duration: 1.5, ease: 'power2.inOut' })
-        .to(o, { v: 8849, duration: 1.5, ease: 'power2.inOut', onUpdate: () => (num.textContent = Math.round(o.v).toLocaleString('en-US')) }, 0)
-        .to(inner, { autoAlpha: 0, y: -30, duration: 0.4, ease: 'power2.in' }, '+=0.15');
-    } else {
-      gsap.set(inner, { autoAlpha: 0 });
+    const lift = () =>
+      gsap.to(curtain, { yPercent: -100, duration: 1.1, ease: 'expo.inOut', onStart: () => gsap.delayedCall(0.28, resolve), onComplete: () => gsap.set(curtain, { autoAlpha: 0 }) });
+    if (!first) {
+      gsap.set(loader, { autoAlpha: 0 });
+      return lift();
     }
-    tl.add(resolve, first ? '-=0.05' : 0.05).to(curtain, { yPercent: -100, duration: 0.9, ease: 'power4.inOut' }, '<');
+    const letters = $$('.loader-word span', loader);
+    const bar = $('[data-loader-bar]', loader);
+    const num = $('[data-loader-num]', loader);
+    const o = { v: 0 };
+    const paint = () => {
+      num.textContent = Math.round(o.v);
+      gsap.set(bar, { scaleX: o.v / 100 });
+    };
+    const ready = Promise.race([heroReady(), new Promise((r) => setTimeout(r, 2500))]);
+    gsap.timeline()
+      .to(letters, { y: 0, duration: 1, stagger: 0.07, ease: 'expo.out' })
+      .from($('.loader-meta', loader), { autoAlpha: 0, duration: 0.5 }, 0.2)
+      .to(o, { v: 82, duration: 1.2, ease: 'power2.out', onUpdate: paint }, 0.1)
+      .add(async () => {
+        await ready; // the bar only finishes once the hero media can actually play
+        gsap.timeline()
+          .to(o, { v: 100, duration: 0.45, ease: 'power2.inOut', onUpdate: paint })
+          .to(letters, { y: '-110%', duration: 0.7, stagger: 0.04, ease: 'expo.in' }, '+=0.1')
+          .to([$('.loader-bar', loader), $('.loader-meta', loader)], { autoAlpha: 0, duration: 0.3 }, '<')
+          .add(lift, '-=0.25');
+      });
   });
 }
 
@@ -246,8 +273,8 @@ function pageTransitions() {
     if (url.pathname === location.pathname && url.search === location.search) return; // same page (hash or self)
     e.preventDefault();
     lenis?.stop();
-    gsap.set($('.curtain-inner', curtain), { autoAlpha: 0 });
-    gsap.fromTo(curtain, { yPercent: 100, autoAlpha: 1 }, { yPercent: 0, duration: 0.65, ease: 'power4.inOut', onComplete: () => (location.href = url.href) });
+    gsap.set($('[data-loader]', curtain), { autoAlpha: 0 });
+    gsap.fromTo(curtain, { yPercent: 100, autoAlpha: 1 }, { yPercent: 0, duration: 0.7, ease: 'expo.inOut', onComplete: () => (location.href = url.href) });
   });
   // back/forward cache: never leave the curtain covering the page
   addEventListener('pageshow', (e) => {
@@ -272,14 +299,15 @@ function heroIntro() {
     mask: 'lines',
     linesClass: 'sl',
     autoSplit: true,
-    onSplit: (self) => gsap.from(self.lines, { yPercent: 115, duration: 1.2, stagger: 0.09, ease: 'power4.out' }),
+    onSplit: (self) => gsap.from(self.lines, { yPercent: 115, duration: 1.4, stagger: 0.1, ease: 'expo.out' }),
   });
-  gsap.from(media, { scale: 1.25, duration: 2.2, ease: 'power3.out' });
-  if (foot) gsap.from(foot.children.length ? foot.children : foot, { y: 30, autoAlpha: 0, duration: 0.9, stagger: 0.1, delay: 0.5, ease: 'power3.out' });
+  gsap.from(media, { scale: 1.3, duration: 2.6, ease: 'expo.out' });
+  if (foot) gsap.from(foot.children.length ? foot.children : foot, { y: 30, autoAlpha: 0, duration: 1.1, stagger: 0.12, delay: 0.55, ease: 'power3.out' });
+  gsap.from('.site-header', { yPercent: -160, duration: 1.1, delay: 0.3, ease: 'expo.out', clearProps: 'transform' });
 
   const hero = $('[data-hero]');
-  gsap.to(media, { yPercent: 10, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
-  gsap.to($('.hero-body, .tour-hero-body', hero), { y: -90, autoAlpha: 0, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: '70% top', scrub: true } });
+  gsap.to(media, { yPercent: 10, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: SCRUB } });
+  gsap.to($('.hero-body, .tour-hero-body', hero), { y: -90, autoAlpha: 0, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: '70% top', scrub: SCRUB } });
 }
 
 function scrollAnims() {
@@ -304,7 +332,7 @@ function scrollAnims() {
   });
 
   $$('[data-parallax]').forEach((img) => {
-    gsap.fromTo(img, { yPercent: -7 }, { yPercent: 7, ease: 'none', scrollTrigger: { trigger: img.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } });
+    gsap.fromTo(img, { yPercent: -7 }, { yPercent: 7, ease: 'none', scrollTrigger: { trigger: img.parentElement, start: 'top bottom', end: 'bottom top', scrub: SCRUB } });
   });
 
   $$('.img-reveal').forEach((el) => {
@@ -332,7 +360,7 @@ function scrollAnims() {
       type: 'words',
       wordsClass: 'word',
       autoSplit: true,
-      onSplit: (self) => gsap.to(self.words, { opacity: 1, stagger: 0.1, ease: 'none', scrollTrigger: { trigger: el, start: 'top 82%', end: 'bottom 45%', scrub: true } }),
+      onSplit: (self) => gsap.to(self.words, { opacity: 1, stagger: 0.1, ease: 'none', scrollTrigger: { trigger: el, start: 'top 82%', end: 'bottom 45%', scrub: 0.6 } }),
     });
   });
 
@@ -347,25 +375,32 @@ function scrollAnims() {
     gsap.fromTo(
       cta,
       { clipPath: 'inset(14% 12% 14% 12% round 34px)' },
-      { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none', scrollTrigger: { trigger: cta.parentElement, start: 'top 90%', end: 'top 15%', scrub: true } }
+      { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none', scrollTrigger: { trigger: cta.parentElement, start: 'top 90%', end: 'top 15%', scrub: SCRUB } }
     );
 
   const word = $('[data-footer-word]');
-  if (word) gsap.from(word, { yPercent: 38, ease: 'none', scrollTrigger: { trigger: word, start: 'top bottom', end: 'bottom bottom', scrub: true } });
+  if (word) gsap.from(word, { yPercent: 38, ease: 'none', scrollTrigger: { trigger: word, start: 'top bottom', end: 'bottom bottom', scrub: SCRUB } });
 
   const marquee = $('[data-marquee] .marquee-track');
   if (marquee) {
     marquee.innerHTML += marquee.innerHTML;
     const loop = gsap.to(marquee, { xPercent: -50, duration: 38, ease: 'none', repeat: -1 });
     // scrolling speeds the strip up and flips it with scroll direction
+    let dir = 1;
+    let boost = 0;
+    let cur = 1;
     ScrollTrigger.create({
       start: 0,
       end: 'max',
       onUpdate(self) {
-        const v = clamp(-6, 6, self.getVelocity() / 260);
-        gsap.to(loop, { timeScale: (self.direction === -1 ? -1 : 1) * (1 + Math.abs(v)), duration: 0.3, overwrite: true });
-        gsap.to(loop, { timeScale: self.direction === -1 ? -1 : 1, duration: 1.2, delay: 0.3 });
+        dir = self.direction === -1 ? -1 : 1;
+        boost = clamp(0, 5, Math.abs(self.getVelocity()) / 300);
       },
+    });
+    gsap.ticker.add(() => {
+      boost *= 0.94;
+      cur += (dir * (1 + boost) - cur) * 0.08;
+      loop.timeScale(cur);
     });
   }
 }
@@ -959,7 +994,7 @@ async function boot() {
   renderBars();
 
   if (!reduce && fine) {
-    lenis = new Lenis({ lerp: 0.11 });
+    lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.95 });
     lenis.on('scroll', ScrollTrigger.update);
     gsap.ticker.add((time) => lenis.raf(time * 1000));
     gsap.ticker.lagSmoothing(0);
