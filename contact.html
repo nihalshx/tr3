@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Build my trip | Kora Journeys</title>
+<meta name="description" content="Tell us where, when and how you like to travel. A planner in Kathmandu replies within one working day." />
+<!--@head-->
+</head>
+<body data-page="contact" data-header="dark">
+<!--@header-->
+<div id="smooth-wrapper"><div id="smooth-content">
+<main id="main">
+<section class="page-hero"><div class="wrap">
+  <h1 class="display" data-split>Build my trip, <em>four short questions</em></h1>
+</div></section>
+<section class="wrap contact-grid" style="padding-bottom:var(--gap-section)">
+  <form class="builder" data-builder novalidate>
+    <div class="builder-progress" aria-hidden="true"><i data-c="blue"></i><i data-c="red"></i><i data-c="green"></i><i data-c="yellow"></i></div>
+    <div class="step is-on" data-step>
+      <h2 class="h3">Where are you drawn to?</h2><p>Pick as many as you like. Not sure yet is a fine answer.</p>
+      <div class="choices" data-multi="where"></div>
+    </div>
+    <div class="step" data-step>
+      <h2 class="h3">When, and for how long?</h2><p>A rough month is enough at this stage.</p>
+      <div class="choices" data-single="month"><button type="button" class="chip">Mar to May</button><button type="button" class="chip">Jun to Aug</button><button type="button" class="chip">Sep to Nov</button><button type="button" class="chip">Dec to Feb</button><button type="button" class="chip">Flexible</button></div>
+      <div class="range"><label class="label" for="days" style="font-weight:600">Days in Nepal</label><output for="days" data-days-out>10 days</output><input id="days" type="range" min="3" max="24" value="10" data-days /></div>
+    </div>
+    <div class="step" data-step>
+      <h2 class="h3">How do you like to travel?</h2><p>This sets the pace of the walking and the kind of bed at the end of it.</p>
+      <div class="field"><span class="label">Pace</span><div class="choices" data-single="pace"><button type="button" class="chip">Gentle</button><button type="button" class="chip is-on" aria-pressed="true">Balanced</button><button type="button" class="chip">Push me</button></div></div>
+      <div class="field"><span class="label">Where you sleep</span><div class="choices" data-single="stay"><button type="button" class="chip">Teahouses</button><button type="button" class="chip is-on" aria-pressed="true">Comfort lodges</button><button type="button" class="chip">The best there is</button></div></div>
+      <div class="book-row" style="border:0;padding:0"><span class="label" style="font-weight:600" id="trav-l">Travellers</span><div class="stepper" role="group" aria-labelledby="trav-l"><button type="button" data-trav="-1" aria-label="One fewer traveller">−</button><output data-trav-out>2</output><button type="button" data-trav="1" aria-label="One more traveller">+</button></div></div>
+    </div>
+    <div class="step" data-step>
+      <h2 class="h3">Where should we send your itinerary?</h2>
+      <div class="field-row">
+        <div class="field"><label for="name">Your name</label><input id="name" name="name" autocomplete="name" required /><span class="err" data-err="name"></span></div>
+        <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required /><span class="err" data-err="email"></span></div>
+      </div>
+      <div class="field"><label for="notes">Anything we should know? (optional)</label><textarea id="notes" name="notes" placeholder="Birthdays, bad knees, things you have always wanted to see"></textarea></div>
+    </div>
+    <div class="step" data-step data-done tabindex="-1">
+      <h2 class="h2" data-done-title>Request ready</h2>
+      <p>Here is what you told us. A planner replies within one working day with a first itinerary and a price.</p>
+      <dl class="summary" data-summary></dl>
+      <a class="btn" href="./tours.html" style="justify-self:start">Browse tours while you wait</a>
+    </div>
+    <div class="builder-nav" data-builder-nav>
+      <button type="button" class="btn btn-ghost" data-back hidden>Back</button>
+      <span></span>
+      <button type="button" class="btn" data-next>Next</button>
+    </div>
+  </form>
+  <aside>
+    <div class="aside-card">
+      <h2 class="h3">Prefer to talk?</h2>
+      <dl>
+        <div><dt>Email</dt><dd><a href="mailto:hello@korajourneys.example">hello@korajourneys.example</a></dd></div>
+        <div><dt>Phone and WhatsApp</dt><dd><a href="tel:+97715550123">+977 1 555 0123</a></dd></div>
+        <div><dt>Office</dt><dd>Thamel Marg, Kathmandu 44600</dd></div>
+        <div><dt>Hours</dt><dd>Sun to Fri, 9:00 to 18:00 NPT</dd></div>
+      </dl>
+    </div>
+    <div class="aside-img"><img src="./media/kathmandu.webp" alt="Boudhanath stupa with prayer flags" loading="lazy" /></div>
+  </aside>
+</section>
+<section class="section dark"><div class="wrap two-col">
+  <h2 class="h2" data-split>Questions <em>we get every week</em></h2>
+  <div class="acc acc-simple" data-acc style="border-color:rgba(255,255,255,.16)">
+    <div class="acc-item"><h3><button class="acc-btn" type="button" aria-expanded="false"><span class="ttl">Do I need to be very fit?</span><span class="pm"></span></button></h3><div class="acc-panel"><p style="color:var(--glacier)">For the culture, wildlife and slow travel trips, no. For the high treks you should be comfortable walking five to seven hours a day for several days in a row. We will be honest with you about which route suits you.</p></div></div>
+    <div class="acc-item"><h3><button class="acc-btn" type="button" aria-expanded="false"><span class="ttl">How do visas work?</span><span class="pm"></span></button></h3><div class="acc-panel"><p style="color:var(--glacier)">Most nationalities get a tourist visa on arrival at Kathmandu airport. Check the Department of Immigration’s current rules for your passport before you fly.</p></div></div>
+    <div class="acc-item"><h3><button class="acc-btn" type="button" aria-expanded="false"><span class="ttl">What about altitude sickness?</span><span class="pm"></span></button></h3><div class="acc-panel"><p style="color:var(--glacier)">Our itineraries gain height slowly and include rest days. Guides check your oxygen level twice a day above 3,000 m and will bring you down if needed. You need insurance that covers helicopter evacuation.</p></div></div>
+    <div class="acc-item"><h3><button class="acc-btn" type="button" aria-expanded="false"><span class="ttl">Can I change the plan once I’m there?</span><span class="pm"></span></button></h3><div class="acc-panel"><p style="color:var(--glacier)">Yes. On a private trip the plan is yours. Your guide can add a day, drop a day or change the route, and we rebook from the office.</p></div></div>
+  </div>
+</div></section>
+</main>
+<!--@footer-->
+</div></div>
+<!--@chrome-->
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
